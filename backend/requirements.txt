@@ -1,0 +1,7 @@
+fastapi[standard]>=0.115,<1
+sqlalchemy>=2.0,<3
+geoalchemy2>=0.15
+psycopg[binary]>=3.2,<4
+pydantic-settings>=2.4,<3
+pyjwt>=2.10,<3
+pwdlib[argon2]>=0.2
