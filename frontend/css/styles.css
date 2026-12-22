@@ -50,3 +50,21 @@ td::before{content:attr(data-label);color:var(--muted);text-align:left}
   td::before{content:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Navegação, cards, logo com dica, modal, exportação e manual */
+nav a{text-align:center;font-size:.72rem;gap:2px;align-content:center;min-width:0}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.logo-brand{position:relative;width:56px;height:56px;display:grid;place-items:center;background:#FFF;color:var(--ink);border:1px solid var(--line);border-radius:4px;font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer}
+.logo-brand img{width:36px;height:36px}
+.logo-brand::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);padding:4px 8px;background:var(--ink);color:#FFF;font-size:.8125rem;font-weight:500;border-radius:2px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--t);z-index:3}
+.logo-brand:hover::after,.logo-brand:focus-visible::after,.logo-brand.open::after{opacity:1}
+dialog{width:min(440px,calc(100vw - 24px));max-height:90dvh;margin:auto;padding:20px;border:1px solid var(--ink);border-radius:4px;color:var(--ink)}
+dialog::backdrop{background:rgb(17 17 17/.5)}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}
+summary::before{content:"+"}details[open]>summary::before{content:"−"}
+details ul{padding-left:20px;display:grid;gap:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.scroll{overflow-x:auto;min-width:0}
+.shell>div{min-width:0}
+@media (min-width:768px){nav a{display:flex;align-items:center;gap:8px;font-size:1rem}}

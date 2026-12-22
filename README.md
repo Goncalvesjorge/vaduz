@@ -40,6 +40,12 @@ Crie um banco vazio chamado `telemetria` e execute o schema:
 psql -U postgres -d telemetria -f database/schema.sql
 ```
 
+Se o banco já existia antes do cadastro por marca, aplique apenas a migração:
+
+```bash
+psql -U postgres -d telemetria -v ON_ERROR_STOP=1 -f database/003_marcas.sql
+```
+
 ### 2. Backend (FastAPI)
 
 Entre na pasta `backend/`, crie o ambiente virtual, instale as dependências e configure o `.env`:
