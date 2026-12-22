@@ -154,3 +154,52 @@ def summary(user: sec.Manager, db: DB,
                             Refuel.reported_at >= since))
     return s.SummaryOut(vehicles=total, out_of_bounds=out,
                         open_alerts=open_alerts, fuel_cost_cents=int(cost))
+
+
+def save_vehicle(db, user, vehicle: Vehicle, data: s.VehicleExtras) -> Vehicle:
+    values = data.model_dump(exclude_none=True, exclude={"driver_email", "plate"})
+    for field, value in values.items():
+        setattr(vehicle, field, value)
+    if data.driver_email:
+        vehicle.driver_id = db.scalar(select(User.id).where(
+            User.tenant_id == user.tenant_id, User.role == "DRIVER", User.active,
+            func.lower(User.email) == data.driver_email.strip().lower()))
+        if not vehicle.driver_id:
+            raise HTTPException(404, "Motorista não encontrado")
+    db.add(vehicle)
+    db.commit()
+    return vehicle
+
+
+@router.post("/vehicles", response_model=s.VehicleOut, status_code=201, tags=["vehicles"])
+def create_vehicle(data: s.VehicleIn, user: sec.Manager, db: DB):
+    return save_vehicle(db, user, Vehicle(tenant_id=user.tenant_id, plate=data.plate), data)
+
+
+@router.patch("/vehicles/{vehicle_id}", response_model=s.VehicleOut, tags=["vehicles"])
+def update_vehicle(vehicle_id: UUID, data: s.VehicleUpdate, user: sec.Manager, db: DB):
+    vehicle = lock_vehicle(db, Vehicle.id == vehicle_id, Vehicle.tenant_id == user.tenant_id)
+    return save_vehicle(db, user, vehicle, data)
+
+
+@router.get("/history", response_model=list[s.HistoryRow], tags=["dashboard"])
+def history(user: sec.Manager, db: DB, days: Annotated[int, Query(ge=1, le=90)] = 7):
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    logs = db.execute(select(
+        TelemetryLog.recorded_at.label("at"), TelemetryLog.vehicle_id, Vehicle.plate,
+        TelemetryLog.speed_kmh, TelemetryLog.fuel_level_raw_pct.label("fuel_level_pct"),
+    ).join(Vehicle, Vehicle.id == TelemetryLog.vehicle_id)
+        .where(Vehicle.tenant_id == user.tenant_id, TelemetryLog.recorded_at >= since)
+        .order_by(TelemetryLog.recorded_at.desc()).limit(1000)).mappings()
+    refuels = db.execute(select(
+        Refuel.reported_at.label("at"), Refuel.vehicle_id, Vehicle.plate,
+        Refuel.reported_liters.label("declared_liters"),
+        Refuel.detected_liters_delta.label("detected_liters"),
+        Refuel.reported_cost_cents.label("cost_cents"),
+        Refuel.match_status.label("status"),
+    ).join(Vehicle, Vehicle.id == Refuel.vehicle_id)
+        .where(Refuel.tenant_id == user.tenant_id, Vehicle.tenant_id == user.tenant_id,
+               Refuel.reported_at >= since)
+        .order_by(Refuel.reported_at.desc()).limit(1000)).mappings()
+    rows = [{**r, "kind": "telemetry"} for r in logs] + [{**r, "kind": "refuel"} for r in refuels]
+    return sorted(rows, key=lambda r: r["at"], reverse=True)

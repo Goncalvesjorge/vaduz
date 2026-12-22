@@ -33,8 +33,9 @@ CREATE TABLE vehicles (
     driver_id UUID,
     plate VARCHAR(10) NOT NULL,
     model VARCHAR(100),
-    device_imei VARCHAR(32) NOT NULL UNIQUE,
-    tank_capacity_liters NUMERIC(6,2) NOT NULL CHECK (tank_capacity_liters > 0),
+    brand VARCHAR(40),
+    device_imei VARCHAR(32) UNIQUE,
+    tank_capacity_liters NUMERIC(6,2) CHECK (tank_capacity_liters > 0),
     current_geofence_state geofence_state NOT NULL DEFAULT 'INSIDE',
     last_seen_at TIMESTAMPTZ,       -- hora do servidor
     last_recorded_at TIMESTAMPTZ,   -- pacote mais novo do rastreador

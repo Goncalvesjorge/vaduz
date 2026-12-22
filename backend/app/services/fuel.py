@@ -34,6 +34,8 @@ def consolidate(db: Session, vehicle: Vehicle, log: TelemetryLog) -> None:
 
 
 def audit(db: Session, vehicle: Vehicle, refuel: Refuel) -> None:
+    if vehicle.tank_capacity_liters is None:
+        return  # sem capacidade do tanque não há como converter % em litros
     window = timedelta(minutes=settings.audit_window_minutes)
     levels = db.scalars(select(TelemetryLog.fuel_level_filtered_pct).where(
         *logs_of(vehicle), TelemetryLog.fuel_level_filtered_pct.is_not(None),

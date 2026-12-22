@@ -1,7 +1,7 @@
 // Rede primeiro, cache como reserva. Respostas da API nunca são guardadas.
 const CACHE = 'vaduz-v2';
-const ASSETS = ['./', 'index.html', 'manifest.json', 'css/styles.css', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
-  ...['config', 'api', 'ui', 'auth', 'driver', 'manager', 'app'].map((n) => `js/${n}.js`)];
+const ASSETS = ['./', 'index.html', 'manifest.json', 'css/styles.css', 'icons/icon.svg',
+  ...['config', 'api', 'ui', 'auth', 'driver', 'manager', 'vehicles', 'history', 'manual', 'app'].map((n) => `js/${n}.js`)];
 const URLS = ASSETS.map((a) => new URL(a, self.location).href);
 
 self.addEventListener('install', (e) => {

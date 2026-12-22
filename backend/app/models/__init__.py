@@ -52,13 +52,19 @@ class Vehicle(Owned, Base):
     driver_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     plate: Mapped[str]
     model: Mapped[str | None]
-    device_imei: Mapped[str] = mapped_column(unique=True)
-    tank_capacity_liters: Mapped[float] = mapped_column(Num)
+    brand: Mapped[str | None]
+    device_imei: Mapped[str | None] = mapped_column(unique=True)
+    tank_capacity_liters: Mapped[float | None] = mapped_column(Num)
     current_geofence_state: Mapped[str] = mapped_column(
         pg_enum("geofence_state", "INSIDE", "OUT_OF_BOUNDS"), default="INSIDE")
     last_seen_at: Mapped[datetime | None] = mapped_column(TZ)
     last_recorded_at: Mapped[datetime | None] = mapped_column(TZ)
     active: Mapped[bool] = mapped_column(default=True)
+
+
+    @property
+    def has_tracker(self) -> bool:
+        return self.device_imei is not None
 
 
 class Geofence(OfVehicle, Base):

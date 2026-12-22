@@ -1,7 +1,9 @@
 import { api } from './api.js';
 import { html, money, liters, date, label, badge, table } from './ui.js';
 
-const SILENCE_MS = 45 * 60 * 1000;
+import { fleet } from './vehicles.js';
+import { historyScreen } from './history.js';
+import { manual } from './manual.js';
 const byId = (vehicles) => Object.fromEntries(vehicles.map((v) => [v.id, v.plate]));
 
 let days = 30;
@@ -19,15 +21,6 @@ const overview = async () => {
       select.onchange = () => { days = Number(select.value); reload(); };
     },
   };
-};
-
-const fleet = async () => {
-  const vehicles = await api.vehicles();
-  return { view: html`<h1>Veículos</h1>${table(
-    ['Placa', 'Modelo', 'Área', 'Última comunicação'],
-    vehicles.map((v) => [v.plate, v.model, badge(v.fence),
-      html`${date(v.lastSeen)} ${v.lastSeen && Date.now() - new Date(v.lastSeen) > SILENCE_MS ? badge('SIGNAL_LOST') : ''}`]),
-    'Nenhum veículo cadastrado.')}` };
 };
 
 const alerts = async () => {
@@ -66,6 +59,8 @@ const audit = async () => {
 export const managerRoutes = {
   visao: ['Visão Geral', overview],
   veiculos: ['Veículos', fleet],
+  historico: ['Histórico', historyScreen],
   alertas: ['Alertas', alerts],
   auditoria: ['Auditoria', audit],
+  manual,
 };

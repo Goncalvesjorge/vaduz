@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from typing import Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -69,7 +70,9 @@ class VehicleOut(Out):
     id: UUID
     plate: str
     model: str | None
-    tank_capacity_liters: float
+    brand: str | None
+    has_tracker: bool
+    tank_capacity_liters: float | None
     current_geofence_state: str
     last_seen_at: datetime | None
 
@@ -100,3 +103,39 @@ class AlertOut(Out):
     message: str
     resolved: bool
     created_at: datetime
+
+
+Brand = Literal["Volkswagen", "Chevrolet", "Fiat", "Toyota", "Hyundai", "Honda", "Ford",
+    "Renault", "Nissan", "Jeep", "Peugeot", "Citroën", "Mitsubishi", "Caoa Chery", "BYD",
+    "GWM", "Kia", "Mercedes-Benz", "BMW", "Audi", "Volvo", "Scania", "Volvo Trucks",
+    "Iveco", "DAF", "MAN", "Land Rover"]
+
+
+class VehicleExtras(In):
+    device_imei: str | None = Field(None, pattern=r"^\d{15}$")
+    tank_capacity_liters: float | None = Field(None, gt=0, le=2000)
+    driver_email: str | None = Field(None, max_length=180)
+
+
+class VehicleIn(VehicleExtras):
+    plate: str = Field(pattern=r"^[A-Z]{3}\d[A-Z0-9]\d{2}$")
+    brand: Brand
+    model: str = Field(min_length=1, max_length=100)
+
+
+class VehicleUpdate(VehicleExtras):
+    brand: Brand | None = None
+    model: str | None = Field(None, min_length=1, max_length=100)
+
+
+class HistoryRow(BaseModel):
+    at: datetime
+    vehicle_id: UUID
+    plate: str
+    kind: str
+    speed_kmh: float | None = None
+    fuel_level_pct: float | None = None
+    declared_liters: float | None = None
+    detected_liters: float | None = None
+    cost_cents: int | None = None
+    status: str | None = None

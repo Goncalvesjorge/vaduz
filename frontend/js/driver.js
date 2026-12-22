@@ -1,14 +1,16 @@
 import { api } from './api.js';
 import { html, money, liters, date, badge, empty, table } from './ui.js';
+import { brandLogo, bindLogos, plateText } from './vehicles.js';
+import { manual } from './manual.js';
 
 const home = async () => {
   const vehicles = await api.vehicles();
   return { view: html`<h1>Meu Veículo</h1>
     ${vehicles.length ? vehicles.map((v) => html`<section class="card stack">
-      <div class="row"><h2>${v.plate}</h2><span class="muted">${v.model}</span></div>
+      <div class="row">${brandLogo(v.brand)}<h2>${plateText(v.plate)}</h2><span class="muted">${v.model}</span></div>
       <p class="muted">Última comunicação: ${date(v.lastSeen)}</p>
       <a class="btn primary" href="#abastecer">Registrar abastecimento</a></section>`)
-    : empty('Nenhum veículo vinculado a você. Peça ao gestor para fazer o vínculo.')}` };
+    : empty('Nenhum veículo vinculado a você. Peça ao gestor para fazer o vínculo.')}`, bind: bindLogos };
 };
 
 // "1.234,56" ou "1234.56" -> número
@@ -83,4 +85,5 @@ export const driverRoutes = {
   inicio: ['Início', home],
   abastecer: ['Abastecer', refuelForm],
   lancamentos: ['Lançamentos', history],
+  manual,
 };

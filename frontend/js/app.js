@@ -53,8 +53,8 @@ async function route() {
   const asked = location.hash.slice(1);
   const key = Object.hasOwn(routes, asked) ? asked : Object.keys(routes)[0];
   app.innerHTML = html`<div class="shell">
-    <nav aria-label="Principal">${Object.entries(routes).map(([k, [name]]) =>
-      k === key ? html`<a href="#${k}" aria-current="page">${name}</a>` : html`<a href="#${k}">${name}</a>`)}</nav>
+    <nav aria-label="Principal">${Object.entries(routes).map(([k, [name, , icon]]) =>
+      k === key ? html`<a href="#${k}" aria-current="page">${icon}${name}</a>` : html`<a href="#${k}">${icon}${name}</a>`)}</nav>
     <div><header><div><div class="logo">${CONFIG.appName}</div><div class="muted">${user.name}</div></div>
       <button class="btn" id="logout">Sair</button></header>
       <main><p class="muted">Carregando…</p></main></div></div>`;
